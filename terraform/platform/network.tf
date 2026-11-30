@@ -5,7 +5,16 @@ resource "aws_vpc" "heartbeat_vpc" {
   tags = {
     Name = "heartbeat_vpc"
   }
-  #checkov:skip=CKV2_AWS_11:VPC flow logs to be added in there own PR.
+}
+
+resource "aws_flow_log" "vpc_flow_logs" {
+  vpc_id          = aws_vpc.heartbeat_vpc.id
+  traffic_type    = "ALL"
+  log_destination = aws_cloudwatch_log_group.heartbeat_flowlogs_log_group.arn
+  iam_role_arn    = aws_iam_role.flow_logs_role.arn
+  tags = {
+    Name = "heartbeat_vpc_flow_logs"
+  }
 }
 
 resource "aws_default_security_group" "heartbeat_sg" {
