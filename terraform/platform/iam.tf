@@ -43,3 +43,40 @@ resource "aws_iam_role_policy" "flow_logs_role_policy" {
     ]
   })
 }
+#####################################
+
+resource "aws_iam_role" "ec2_app_instance_role" {
+  name                 = "heartbeat_ec2_app_instance_role"
+  permissions_boundary = data.aws_iam_policy.boundary.arn
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+  tags = {
+    Name = "heartbeat_ec2_app_instance_role"
+  }
+}
+
+resource "aws_iam_role_policy" "ec2_app_instance_role_policy" {
+  name = "heartbeat_ec2_app_instance_role_policy"
+  role = aws_iam_role.ec2_app_instance_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "dynamodbpermissions"
+        Effect   = "Allow"
+        Action   = ["dynamodb:PutItem"]
+        Resource = aws_dynamodb_table.heartbeat_ping_table.arn
+      }
+    ]
+  })
+}
