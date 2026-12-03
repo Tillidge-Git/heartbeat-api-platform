@@ -1,0 +1,57 @@
+name: app_package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Download wheels
+        run: |
+          pip download -r requirements.txt -d wheels --only-binary=:all: --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp
+
+      - name: Build package
+        run: tar -czf heartbeat-app.tar.gz app/ requirements.txt wheels/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-package
+          path: heartbeat-app.tar.gz
+          retention-days: 1
+
+  aws-deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-package
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PACKAGE_AWS_ROLE_ARN }}
+          aws-region: eu-west-2
+
+      - name: Upload package to S3
+        run: |
+          aws s3 cp heartbeat-app.tar.gz s3://heartbeat-app-package-109169735495/heartbeat-app.tar.gz
