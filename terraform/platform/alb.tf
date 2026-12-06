@@ -2,12 +2,12 @@ resource "aws_lb" "heartbeat_alb" {
   #checkov:skip=CKV_AWS_150:Ephemeral ALB, torn down after each test session and recreated from IaC; deletion protection would block terraform destroy.
   #checkov:skip=CKV2_AWS_28:WAF (managed rules and rate-based rule) added in the next slice.
   #checkov:skip=CKV_AWS_91:Access logs added in the monitoring slice.
-  name               = "heartbeat-alb"
-  internal           = false
-  enable_deletion_protection = true 
-  load_balancer_type = "application"
-  subnets            = [aws_subnet.heartbeat_pub_sub_A.id, aws_subnet.heartbeat_pub_sub_B.id]
-  security_groups    = [aws_security_group.heartbeat_alb_sg.id]
+  name                       = "heartbeat-alb"
+  internal                   = false
+  enable_deletion_protection = true
+  load_balancer_type         = "application"
+  subnets                    = [aws_subnet.heartbeat_pub_sub_A.id, aws_subnet.heartbeat_pub_sub_B.id]
+  security_groups            = [aws_security_group.heartbeat_alb_sg.id]
   tags = {
     Name = "heartbeat_alb"
   }
