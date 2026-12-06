@@ -5,6 +5,8 @@ resource "aws_lb" "heartbeat_alb" {
   name                       = "heartbeat-alb"
   internal                   = false
   enable_deletion_protection = true
+  drop_invalid_header_fields = true
+  desync_mitigation_mode     = "strictest"
   load_balancer_type         = "application"
   subnets                    = [aws_subnet.heartbeat_pub_sub_A.id, aws_subnet.heartbeat_pub_sub_B.id]
   security_groups            = [aws_security_group.heartbeat_alb_sg.id]
