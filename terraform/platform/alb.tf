@@ -4,7 +4,6 @@ resource "aws_lb" "heartbeat_alb" {
   #checkov:skip=CKV_AWS_91:Access logs added in the monitoring slice.
   name                       = "heartbeat-alb"
   internal                   = false
-  enable_deletion_protection = true
   drop_invalid_header_fields = true
   desync_mitigation_mode     = "strictest"
   load_balancer_type         = "application"
