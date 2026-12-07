@@ -5,6 +5,8 @@ import sys
 from datetime import datetime, timezone
 import boto3
 from botocore.exceptions import ClientError 
+import os 
+import hmac
 
 
 
@@ -50,9 +52,13 @@ def save_ping_to_dynamodb(table,machine_id, seq, now):
             raise
 
 
-def create_app(table=None):
+def create_app(table=None, api_key=None):
     if table is None:
-        table = boto3.resource("dynamodb").Table("heartbeat")
+        table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+    if api_key is None:
+        ssm = boto3.client("ssm")
+        response = ssm.get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)
+        api_key = response["Parameter"]["Value"]
     app = Flask(__name__)
     @app.get("/health")
     def health_check():
@@ -62,6 +68,10 @@ def create_app(table=None):
 
     @app.post("/ping")
     def bot_ping():
+        sent_key = request.headers.get("X-API-Key")
+        if sent_key is None or not hmac.compare_digest(sent_key, api_key):
+            log("WARNING", "ping_rejected", reason="Invalid API key")
+            return jsonify({"ERROR": "Invalid API key"}), 401
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             log("WARNING", "ping_rejected", reason="Invalid JSON data")

@@ -19,5 +19,5 @@ def table():
 
 @pytest.fixture
 def client(table):
-    app = create_app(table=table)
+    app = create_app(table=table, api_key="test_api_key")
     return app.test_client()
