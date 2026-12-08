@@ -1,7 +1,7 @@
 resource "aws_lb" "heartbeat_alb" {
   #checkov:skip=CKV_AWS_150:Ephemeral ALB, torn down after each test session and recreated from IaC; deletion protection would block terraform destroy.
   #checkov:skip=CKV_AWS_91:Access logs added in the monitoring slice.
-  #checkov:skip=CKV_AWS_76:Covered by AWSManagedRulesKnownBadInputsRuleSet in heartbeat_waf (associated with this ALB); the app does not use Java.
+  #checkov:skip=CKV2_AWS_76:Covered by AWSManagedRulesKnownBadInputsRuleSet in heartbeat_waf (associated with this ALB); the app does not use Java.
   name                       = "heartbeat-alb"
   internal                   = false
   drop_invalid_header_fields = true
