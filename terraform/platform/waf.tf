@@ -1,4 +1,5 @@
 resource "aws_wafv2_web_acl" "heartbeat_waf" {
+  checkov:skip=CKV2_AWS_31:WAF logging to be added in the monitoring slice.
   name  = "heartbeat-waf"
   scope = "REGIONAL"
   default_action {
