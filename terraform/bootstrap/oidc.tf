@@ -62,6 +62,12 @@ resource "aws_iam_role_policy" "plan_state_access" {
         Effect   = "Allow"
         Action   = ["s3:PutObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.state_bucket.arn}/*.tflock"
+      },
+      {
+        Sid      = "KMSInfraAccess"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = aws_kms_key.heartbeat_ssm_cmk.arn
       }
     ]
   })
@@ -346,7 +352,7 @@ resource "aws_iam_role_policy" "apply_infra_access" {
       {
         Sid      = "KMSInfraAccess"
         Effect   = "Allow"
-        Action   = ["kms:Encrypt"]
+        Action   = ["kms:Encrypt", "kms:Decrypt"]
         Resource = aws_kms_key.heartbeat_ssm_cmk.arn
       }
     ]
