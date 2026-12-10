@@ -11,3 +11,6 @@ data "aws_route53_zone" "heartbeat_zone" {
   name         = "tillidge-heartbeat.click"
   private_zone = false
 }
+data "aws_kms_alias" "ssm_cmk_alias" {
+  name = "alias/heartbeat-ssm-cmk"
+}
