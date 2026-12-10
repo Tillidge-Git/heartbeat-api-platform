@@ -342,6 +342,12 @@ resource "aws_iam_role_policy" "apply_infra_access" {
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/heartbeat*",
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/managedruleset/*/*"
         ]
+      },
+      {
+        Sid      = "KMSInfraAccess"
+        Effect   = "Allow"
+        Action   = ["kms:Encrypt"]
+        Resource = aws_kms_key.heartbeat_ssm_cmk.arn
       }
     ]
   })
