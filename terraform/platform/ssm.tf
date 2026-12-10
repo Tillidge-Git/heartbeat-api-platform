@@ -1,12 +1,11 @@
 resource "aws_ssm_parameter" "heartbeat_api" {
-  #checkov:skip=CKV_AWS_337: Logged as a skip for now, will create cmk in later PR.
-  name        = "/heartbeat/api-key"
-  description = "API key for Heartbeat"
-  type        = "SecureString"
-  value       = "ChangeMe"
-  lifecycle {
-    ignore_changes = [value]
-  }
+  name             = "/heartbeat/api-key"
+  description      = "API key for Heartbeat"
+  type             = "SecureString"
+  key_id           = data.aws_kms_alias.ssm_cmk_alias.target_key_arn
+  value_wo         = "ChangeMe"
+  value_wo_version = 1
+
 
   tags = {
     Name = "heartbeat_api_key"
