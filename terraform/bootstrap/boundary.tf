@@ -40,7 +40,7 @@ resource "aws_iam_policy" "iam_boundary" {
         Resource = "${aws_s3_bucket.app_package_bucket.arn}/*"
       },
       {
-        Sid    = "SessionManagerBoundary"
+        Sid    = "sessionmanagerboundary"
         Effect = "Allow"
         Action = ["ssm:DescribeAssociation", "ssm:GetDeployablePatchSnapshotForInstance", "ssm:GetDocument", "ssm:DescribeDocument",
           "ssm:GetManifest", "ssm:ListAssociations", "ssm:ListInstanceAssociations", "ssm:PutInventory", "ssm:PutComplianceItems", "ssm:PutConfigurePackageResult", "ssm:UpdateAssociationStatus",
@@ -49,6 +49,12 @@ resource "aws_iam_policy" "iam_boundary" {
         "ec2messages:DeleteMessage", "ec2messages:FailMessage", "ec2messages:GetEndpoint", "ec2messages:GetMessages", "ec2messages:SendReply"]
         Resource = "*"
       },
+      {
+        Sid      = "kmsboundary"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = aws_kms_key.heartbeat_ssm_cmk.arn
+      }
     ]
   })
 }
