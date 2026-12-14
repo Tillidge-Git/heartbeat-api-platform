@@ -66,6 +66,8 @@ resource "aws_iam_role" "ec2_app_instance_role" {
 }
 
 resource "aws_iam_role_policy" "ec2_app_instance_role_policy" {
+  #checkov:skip=CKV_AWS_355:Session Manager ssmmessages actions do not support resource-level permissions; AWS minimum Session Manager policy uses *; capped by permissions boundary.
+  #checkov:skip=CKV_AWS_290:Session Manager ssmmessages actions do not support resource-level permissions; AWS minimum Session Manager policy uses *; capped by permissions boundary.
   name = "heartbeat_ec2_app_instance_role_policy"
   role = aws_iam_role.ec2_app_instance_role.id
   policy = jsonencode({
