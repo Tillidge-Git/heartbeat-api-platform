@@ -62,12 +62,6 @@ resource "aws_iam_role_policy" "plan_state_access" {
         Effect   = "Allow"
         Action   = ["s3:PutObject", "s3:DeleteObject"]
         Resource = "${aws_s3_bucket.state_bucket.arn}/*.tflock"
-      },
-      {
-        Sid      = "KMSInfraAccess"
-        Effect   = "Allow"
-        Action   = ["kms:Decrypt"]
-        Resource = aws_kms_key.heartbeat_ssm_cmk.arn
       }
     ]
   })
@@ -317,13 +311,6 @@ resource "aws_iam_role_policy" "apply_infra_access" {
         Resource = "arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"
       },
       {
-        Sid    = "SSMInfraAccess"
-        Effect = "Allow"
-        Action = ["ssm:PutParameter", "ssm:DeleteParameter",
-        "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource"]
-        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/heartbeat/*"
-      },
-      {
         Sid    = "LambdaInfraAccess"
         Effect = "Allow"
         Action = ["lambda:CreateFunction", "lambda:DeleteFunction", "lambda:UpdateFunctionCode",
@@ -348,12 +335,6 @@ resource "aws_iam_role_policy" "apply_infra_access" {
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/heartbeat*",
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/managedruleset/*/*"
         ]
-      },
-      {
-        Sid      = "KMSInfraAccess"
-        Effect   = "Allow"
-        Action   = ["kms:Encrypt", "kms:Decrypt"]
-        Resource = aws_kms_key.heartbeat_ssm_cmk.arn
       }
     ]
   })
