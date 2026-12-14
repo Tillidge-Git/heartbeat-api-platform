@@ -66,6 +66,8 @@ resource "aws_iam_role" "ec2_app_instance_role" {
 }
 
 resource "aws_iam_role_policy" "ec2_app_instance_role_policy" {
+  #checkov:skip=CKV_AWS_355:Session Manager ssmmessages actions do not support resource-level permissions; AWS minimum Session Manager policy uses *; capped by permissions boundary.
+  #checkov:skip=CKV_AWS_290:Session Manager ssmmessages actions do not support resource-level permissions; AWS minimum Session Manager policy uses *; capped by permissions boundary.
   name = "heartbeat_ec2_app_instance_role_policy"
   role = aws_iam_role.ec2_app_instance_role.id
   policy = jsonencode({
@@ -76,7 +78,37 @@ resource "aws_iam_role_policy" "ec2_app_instance_role_policy" {
         Effect   = "Allow"
         Action   = ["dynamodb:PutItem"]
         Resource = aws_dynamodb_table.heartbeat_ping_table.arn
-      }
+      },
+      {
+        Sid      = "S3packagepermissions"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = "arn:aws:s3:::heartbeat-app-package-109169735495/heartbeat-app.tar.gz"
+      },
+      {
+        Sid      = "SSMparameterpermissions"
+        Effect   = "Allow"
+        Action   = ["ssm:GetParameter"]
+        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/heartbeat/api-key"
+      },
+      {
+        Sid      = "KMSpermissions"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = data.aws_kms_alias.ssm_cmk_alias.target_key_arn
+      },
+      {
+        Sid    = "SessionManagerpermissions"
+        Effect = "Allow"
+        Action = ["ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]
+        Resource = "*"
+      },
     ]
   })
+}
+
+resource "aws_iam_instance_profile" "app_instance_profile" {
+  name = "heartbeat_app_instance_profile"
+  role = aws_iam_role.ec2_app_instance_role.name
 }
