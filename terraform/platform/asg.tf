@@ -1,37 +1,38 @@
-resource "aws_autoscaling_group" "heartbeat_asg" { #creating the asg resource
+resource "aws_autoscaling_group" "heartbeat_asg" {
+  #checkov:skip=CKV_AWS_153:Instance and volume tags are set by the launch template tag_specifications.
   name                      = "heartbeat_asg"
-  max_size                  = 5                                                                        # max size can be altered later but for now works for testing all values will be refined
-  min_size                  = 2                                                                        #Min as asg will scale across to az naturally and we want avability for az outage
-  health_check_type         = "ELB"                                                                    # Cover ours ALB HC on /200 for app
-  health_check_grace_period = 300                                                                      # decent grace for cpvrage on app inst boot up can be rfined
+  max_size                  = 5
+  min_size                  = 2
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
   vpc_zone_identifier       = [aws_subnet.heartbeat_priv_sub_A.id, aws_subnet.heartbeat_priv_sub_B.id] #Subents for asg identified
 
   launch_template {
-    id      = aws_launch_template.heartbeat_app_instance_template.id #Launch temp createed in ec2 for app instance passed in
-    version = "$Latest"                                              # ALWAYS use latest version
+    id      = aws_launch_template.heartbeat_app_instance_template.id
+    version = "$Latest"
   }
 }
 
-resource "aws_autoscaling_policy" "asg_target_track_policy" {       #Policy for asg to use to for sclaing logic 
-  autoscaling_group_name = aws_autoscaling_group.heartbeat_asg.name #Associate asg with the policy
+resource "aws_autoscaling_policy" "asg_target_track_policy" {
+  autoscaling_group_name = aws_autoscaling_group.heartbeat_asg.name
   name                   = "asg_target_track_policy"
-  policy_type            = "TargetTrackingScaling" # Polciy type is taregt tarcking for the belwo
+  policy_type            = "TargetTrackingScaling"
   target_tracking_configuration {
-    target_value = 100 # Value is high atm waf rules wont allow it to get this high but this is the target value for a sclaing event can be refined
+    target_value = 100
     predefined_metric_specification {
-      predefined_metric_type = "ALBRequestCountPerTarget" #Using predefined albrequestcount 
+      predefined_metric_type = "ALBRequestCountPerTarget"
       resource_label         = "${aws_lb.heartbeat_alb.arn_suffix}/${aws_lb_target_group.heartbeat_alb_target_group.arn_suffix}"
-    } #Using arn suffix created path to point tarcking first at correct alb then the target target group associated with that alb
+    }
 
   }
 }
 
 
-resource "aws_autoscaling_traffic_source_attachment" "heartbeat_asg_traffic_source" { #Traffic source ays what tarffic is sent to asg for scaling its our alb
-  autoscaling_group_name = aws_autoscaling_group.heartbeat_asg.id                     #Assoicate with our asg
+resource "aws_autoscaling_traffic_source_attachment" "heartbeat_asg_traffic_source" {
+  autoscaling_group_name = aws_autoscaling_group.heartbeat_asg.id
 
   traffic_source {
-    identifier = aws_lb_target_group.heartbeat_alb_target_group.arn # Traffic from our target group alb
+    identifier = aws_lb_target_group.heartbeat_alb_target_group.arn
     type       = "elbv2"
   }
 }
