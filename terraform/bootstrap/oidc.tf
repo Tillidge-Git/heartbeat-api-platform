@@ -285,7 +285,7 @@ resource "aws_iam_role_policy" "apply_infra_access" {
           "logs:DeleteRetentionPolicy", "logs:TagResource", "logs:UntagResource",
         "logs:PutMetricFilter", "logs:DeleteMetricFilter"]
         Resource = ["arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/heartbeat*",
-        "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/heartbeat*",
+          "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/heartbeat*",
         "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:aws-waf-logs-*"]
         Condition = {
           StringEquals = {
@@ -338,11 +338,11 @@ resource "aws_iam_role_policy" "apply_infra_access" {
         ]
       },
       {
-        Sid = "S3InfraAccess"
+        Sid    = "S3InfraAccess"
         Effect = "Allow",
         Action = ["s3:CreateBucket", "s3:DeleteBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy",
-                  "s3:PutBucketPublicAccessBlock", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration",
-                  "s3:PutBucketTagging", "s3:DeleteObject", "s3:DeleteObjectVersion"]
+          "s3:PutBucketPublicAccessBlock", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration",
+        "s3:PutBucketTagging", "s3:DeleteObject", "s3:DeleteObjectVersion"]
       }
     ]
   })
