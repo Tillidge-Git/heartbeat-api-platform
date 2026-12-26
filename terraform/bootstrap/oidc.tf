@@ -285,7 +285,8 @@ resource "aws_iam_role_policy" "apply_infra_access" {
           "logs:DeleteRetentionPolicy", "logs:TagResource", "logs:UntagResource",
         "logs:PutMetricFilter", "logs:DeleteMetricFilter"]
         Resource = ["arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/heartbeat*",
-        "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/heartbeat*"]
+          "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/heartbeat*",
+        "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:aws-waf-logs-*"]
         Condition = {
           StringEquals = {
             "aws:RequestedRegion" = "eu-west-2"
@@ -329,12 +330,20 @@ resource "aws_iam_role_policy" "apply_infra_access" {
         Sid    = "WAFInfraAccess"
         Effect = "Allow"
         Action = ["wafv2:CreateWebACL", "wafv2:UpdateWebACL", "wafv2:DeleteWebACL", "wafv2:AssociateWebACL", "wafv2:DisassociateWebACL",
-        "wafv2:CreateIPSet", "wafv2:UpdateIPSet", "wafv2:DeleteIPSet", "wafv2:TagResource", "wafv2:UntagResource"]
+        "wafv2:CreateIPSet", "wafv2:UpdateIPSet", "wafv2:DeleteIPSet", "wafv2:TagResource", "wafv2:UntagResource", "wafv2:PutLoggingConfiguration", "wafv2:DeleteLoggingConfiguration"]
         Resource = [
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/webacl/heartbeat*",
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/heartbeat*",
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/managedruleset/*/*"
         ]
+      },
+      {
+        Sid    = "S3InfraAccess"
+        Effect = "Allow",
+        Action = ["s3:CreateBucket", "s3:DeleteBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy",
+          "s3:PutBucketPublicAccessBlock", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration",
+        "s3:PutBucketTagging", "s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Resource = ["arn:aws:s3:::heartbeat-alb-logs*", "arn:aws:s3:::heartbeat-alb-logs*/*"]
       }
     ]
   })
