@@ -343,6 +343,7 @@ resource "aws_iam_role_policy" "apply_infra_access" {
         Action = ["s3:CreateBucket", "s3:DeleteBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy",
           "s3:PutBucketPublicAccessBlock", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration",
         "s3:PutBucketTagging", "s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Resource = ["arn:aws:s3:::heartbeat-alb-logs*", "arn:aws:s3:::heartbeat-alb-logs*/*"]
       }
     ]
   })
