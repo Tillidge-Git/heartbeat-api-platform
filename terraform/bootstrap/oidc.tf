@@ -330,7 +330,8 @@ resource "aws_iam_role_policy" "apply_infra_access" {
         Sid    = "WAFInfraAccess"
         Effect = "Allow"
         Action = ["wafv2:CreateWebACL", "wafv2:UpdateWebACL", "wafv2:DeleteWebACL", "wafv2:AssociateWebACL", "wafv2:DisassociateWebACL",
-        "wafv2:CreateIPSet", "wafv2:UpdateIPSet", "wafv2:DeleteIPSet", "wafv2:TagResource", "wafv2:UntagResource", "wafv2:PutLoggingConfiguration", "wafv2:DeleteLoggingConfiguration"]
+          "wafv2:CreateIPSet", "wafv2:UpdateIPSet", "wafv2:DeleteIPSet", "wafv2:TagResource", "wafv2:UntagResource",
+        "wafv2:PutLoggingConfiguration", "wafv2:DeleteLoggingConfiguration"]
         Resource = [
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/webacl/heartbeat*",
           "arn:aws:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/heartbeat*",
@@ -344,6 +345,16 @@ resource "aws_iam_role_policy" "apply_infra_access" {
           "s3:PutBucketPublicAccessBlock", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration",
         "s3:PutBucketTagging", "s3:DeleteObject", "s3:DeleteObjectVersion"]
         Resource = ["arn:aws:s3:::heartbeat-alb-logs*", "arn:aws:s3:::heartbeat-alb-logs*/*"]
+      },
+      {
+        Sid    = "WAFCWlogspublishAccess"
+        Effect = "Allow",
+        Action = ["logs:CreateLogDelivery", "logs:DeleteLogDelivery", "logs:PutResourcePolicy",
+        "logs:DescribeResourcePolicies", "logs:DescribeLogGroups"]
+        Resource = "*"
+        Condition = {
+          StringEquals = { "aws:RequestedRegion" = "eu-west-2" }
+        }
       }
     ]
   })
