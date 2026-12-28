@@ -7,6 +7,9 @@ resource "aws_autoscaling_group" "heartbeat_asg" {
   health_check_grace_period = 300
   vpc_zone_identifier       = [aws_subnet.heartbeat_priv_sub_A.id, aws_subnet.heartbeat_priv_sub_B.id] #Subents for asg identified
 
+  enabled_metrics = ["GroupDesiredCapacity"]
+
+
   launch_template {
     id      = aws_launch_template.heartbeat_app_instance_template.id
     version = "$Latest"

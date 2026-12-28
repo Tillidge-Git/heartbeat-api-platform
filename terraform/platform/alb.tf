@@ -1,6 +1,5 @@
 resource "aws_lb" "heartbeat_alb" {
   #checkov:skip=CKV_AWS_150:Ephemeral ALB, torn down after each test session and recreated from IaC; deletion protection would block terraform destroy.
-  #checkov:skip=CKV_AWS_91:Access logs added in the monitoring slice.
   #checkov:skip=CKV2_AWS_76:Covered by AWSManagedRulesKnownBadInputsRuleSet in heartbeat_waf (associated with this ALB); the app does not use Java.
   name                       = "heartbeat-alb"
   internal                   = false
@@ -9,6 +8,14 @@ resource "aws_lb" "heartbeat_alb" {
   load_balancer_type         = "application"
   subnets                    = [aws_subnet.heartbeat_pub_sub_A.id, aws_subnet.heartbeat_pub_sub_B.id]
   security_groups            = [aws_security_group.heartbeat_alb_sg.id]
+  access_logs {
+    bucket  = aws_s3_bucket.alb_logs_bucket.id
+    prefix  = "alb"
+    enabled = true
+  }
+
+  depends_on = [aws_s3_bucket_policy.alb_logs_bucket_policy]
+
   tags = {
     Name = "heartbeat_alb"
   }
