@@ -1,5 +1,9 @@
 resource "aws_s3_bucket" "alb_logs_bucket" {
   #checkov:skip=CKV_AWS_21:Skipping versioning on logs bucket log file wrote once never overwritten
+  #checkov:skip=CKV_AWS_18:Logging not required on log bucket skipping.
+  #checkov:skip=CKV_AWS_144:CRR not required on log bucket skipping.
+  #checkov:skip=CKV_AWS_145:KMS not allowed on ALB logging bucket
+  #checkov:skip=CKV2_AWS_62:event notifications not required on this bucket
   bucket        = "heartbeat-alb-logs-${data.aws_caller_identity.current.account_id}"
   force_destroy = true
 }
@@ -10,6 +14,22 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "alb_logs_bucket_e
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "alb_logs_bucket_lifecycle" {
+  bucket = aws_s3_bucket.alb_logs_bucket.id
+  rule {
+    status = "Enabled"
+    id     = "expire_old_logs"
+    expiration  {
+      days = 90
+    }
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
   }
 }
