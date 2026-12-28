@@ -104,6 +104,12 @@ resource "aws_iam_role_policy" "ec2_app_instance_role_policy" {
         "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]
         Resource = "*"
       },
+      {
+        Sid      = "Cloudwatchlogspermissions"
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "arn:aws:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/heartbeat*"
+      }
     ]
   })
 }

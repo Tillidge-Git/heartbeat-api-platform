@@ -1,5 +1,4 @@
 resource "aws_wafv2_web_acl" "heartbeat_waf" {
-  #checkov:skip=CKV2_AWS_31:WAF logging to be added in the monitoring slice.
   name  = "heartbeat-waf"
   scope = "REGIONAL"
   default_action {
@@ -8,7 +7,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
   visibility_config {
     cloudwatch_metrics_enabled = true
     metric_name                = "heartbeat-waf-metrics"
-    sampled_requests_enabled   = true
+    sampled_requests_enabled   = false
   }
 
   tags = {
@@ -31,7 +30,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "heartbeat-waf-rate-limit-rule-metrics"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
 
   }
@@ -51,7 +50,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "heartbeat-waf-managed-iprep_rule-metrics"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
   }
   rule {
@@ -69,7 +68,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "heartbeat-waf-managed-badinput-rule-metrics"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
   }
   rule {
@@ -87,7 +86,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "heartbeat-waf-managed-common-rule-metrics"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
   }
 
@@ -170,7 +169,7 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "heartbeat-waf-allow-endpoint-rule-metrics"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
   }
 }
@@ -178,4 +177,14 @@ resource "aws_wafv2_web_acl" "heartbeat_waf" {
 resource "aws_wafv2_web_acl_association" "heartbeat_waf_association" {
   resource_arn = aws_lb.heartbeat_alb.arn
   web_acl_arn  = aws_wafv2_web_acl.heartbeat_waf.arn
+}
+
+resource "aws_wafv2_web_acl_logging_configuration" "waf_logging_config" {
+  log_destination_configs = [aws_cloudwatch_log_group.heartbeat_waf_log_group.arn]
+  resource_arn            = aws_wafv2_web_acl.heartbeat_waf.arn
+  redacted_fields {
+    single_header {
+      name = "x-api-key"
+    }
+  }
 }
