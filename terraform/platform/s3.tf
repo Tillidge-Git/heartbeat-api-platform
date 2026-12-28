@@ -23,7 +23,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "alb_logs_bucket_lifecycle" {
   rule {
     status = "Enabled"
     id     = "expire_old_logs"
-    expiration  {
+    expiration {
       days = 90
     }
     filter {}
